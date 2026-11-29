@@ -5,8 +5,9 @@
 - **Estructura base:**
   - `src/datos.js`: arreglo `ventas` con los 12 registros originales sin alterar, exportado con `module.exports`.
   - `src/explorar.js`: script de exploración inicial que imprime el total de registros (`12`), el primer registro (`id: 1`), el último (`id: 12`), el producto en el índice `4` (`'Origen Sierra 500 g'`) y la tabla completa con `console.table()`.
-  - `src/analitica.js`: módulo destinado a la limpieza, transformación y cálculo de métricas (versiones con ciclos, métodos de arreglo, agrupación y ranking).
+  - `src/analitica.js`: módulo destinado a la limpieza, transformación y cálculo de métricas (versiones con ciclos, métodos de arreglo, agrupación, ranking y consulta diaria).
   - `src/verificar.js`: script de contraste que valida la equivalencia entre las funciones con ciclos y las funciones con métodos de arreglo.
+  - `src/reporte.js`: informe ejecutivo en consola formateado en pesos colombianos (`es-CO`) para ejecución directa sin abrir el código.
   - `README.md` y `bitacora.md`: documentación general del proyecto y registro técnico de decisiones.
 
 ---

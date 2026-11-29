@@ -49,7 +49,6 @@ function ticketPromedio(ventas) {
     ticket = totalVendido(ventas) / totalV;
     return ticket;
 }
-
 function ventasPorCiudad(ventas, ciudada) {
     let ciudadN = ciudada.trim().toLowerCase();
     let totalC = 0;
@@ -61,9 +60,6 @@ function ventasPorCiudad(ventas, ciudada) {
     }
     return totalC;
 }
-
-module.exports = { valorVenta, totalVendido, unidadesVendidas, ventaMayor, ticketPromedio, ventasPorCiudad };
-
 
 function totalVendidoM(ventas) {
    
@@ -88,7 +84,7 @@ function ventasPorCiudadM(ventas,ciudad){
 };
 
 function totalPorCiudad(ventas){
-    const listaCiudad=[...new Set(ventas.map(venta => venta.ciudad))];
+    const listaCiudad=[...new Set(ventas.map(venta => venta.ciudad.trim().toLowerCase()))];
     const totalPC={};
 
     for (let ciudad of listaCiudad){
@@ -99,11 +95,8 @@ function totalPorCiudad(ventas){
 return totalPC;
 };
 
-console.table(totalPorCiudad(ventas));
-
 function unidadesPorProducto(ventas){
     const listaProductos = [...new Set(ventas.map(venta => venta.producto))];
-    console.log(listaProductos[1]);
     const unidadesPC={};
     for (let producto of listaProductos){
         unidadesPC[producto] = 0;
@@ -131,8 +124,34 @@ function topProductosPorValor(ventas,k){
     return (top.slice(0,k));
 };
 
+function ventasDelDia(ventas, fecha){
+    const Sell = [];
+    let i = 0;
+  
 
-    
+    for (let venta of ventas){
+        if (venta.fecha === fecha){
+           Sell[i] = venta;
+           i++;
+        }
+    }
+    if (Sell.length === 0 ){
+        return "Este Dia no hubo ventas";
+    }else{return Sell;}   
+    }
 
-module.exports = { valorVenta, totalVendido, unidadesVendidas, ventaMayor, ticketPromedio, ventasPorCiudad, totalVendidoM, unidadesVendidasM, ventasPorCiudadM, totalPorCiudad };
+module.exports = {
+    valorVenta,
+    totalVendido,
+    unidadesVendidas,
+    ventaMayor,
+    ticketPromedio,
+    ventasPorCiudad,
+    totalVendidoM,
+    unidadesVendidasM,
+    ventasPorCiudadM,
+    totalPorCiudad,
+    unidadesPorProducto,
+    topProductosPorValor
+};
 
