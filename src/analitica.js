@@ -140,6 +140,64 @@ function ventasDelDia(ventas, fecha){
     }else{return Sell;}   
     }
 
+function totalVendidoInstrumentado(ventas, contador) {
+    let total = 0;
+
+    for (let venta of ventas) {
+        contador.elementos = contador.elementos + 1;
+        total = total + (venta.precio * venta.cantidad);
+    }
+
+    return total;
+}
+
+function ventaMayorInstrumentada(ventas, contador) {
+    if (ventas.length === 0) {
+        return null;
+    }
+
+    let mayor = ventas[0];
+    let valorMayor = ventas[0].precio * ventas[0].cantidad;
+
+    for (let venta of ventas) {
+        contador.elementos = contador.elementos + 1;
+
+        let valorActual = venta.precio * venta.cantidad;
+        contador.comparaciones = contador.comparaciones + 1;
+
+        if (valorActual > valorMayor) {
+            mayor = venta;
+            valorMayor = valorActual;
+        }
+    }
+
+    return mayor;
+}
+
+function totalPorCiudadInstrumentado(ventas, contador) {
+    let totalPC = {};
+
+    for (let venta of ventas) {
+        contador.elementos = contador.elementos + 1;
+
+        let ciudad = venta.ciudad.trim().toLowerCase();
+        contador.comparaciones = contador.comparaciones + 1;
+
+        if (totalPC[ciudad] === undefined) {
+            totalPC[ciudad] = 0;
+        }
+
+        totalPC[ciudad] = totalPC[ciudad] + (venta.precio * venta.cantidad);
+    }
+
+    return totalPC;
+}
+
+function primeraVentaInstrumentada(ventas, contador) {
+    contador.elementos = contador.elementos + 1;
+    return ventas[0];
+}
+
 module.exports = {
     valorVenta,
     totalVendido,
@@ -152,6 +210,10 @@ module.exports = {
     ventasPorCiudadM,
     totalPorCiudad,
     unidadesPorProducto,
-    topProductosPorValor
+    topProductosPorValor,
+    totalVendidoInstrumentado,
+    ventaMayorInstrumentada,
+    totalPorCiudadInstrumentado,
+    primeraVentaInstrumentada
 };
 
