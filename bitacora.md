@@ -201,3 +201,62 @@ Se agrego `RENDIMIENTO.md` como informe tecnico con tiempo y espacio de cada fun
 
 La medicion repetida de `clientesRecurrentes` hasta 16.000 ventas registro 9.551 ms y 255.984.000 comparaciones. Con la formula de pares `n(n-1)`, la proyeccion para un millon es aproximadamente 10 h 22 min; es una extrapolacion y puede variar por el equipo y el recolector de basura. Para una siguiente optimizacion, el informe propone contar frecuencias en un `Map`, reduciendo el trabajo esperado a O(n) y usando O(u) memoria, donde u es el numero de clientes unicos. Se debe fijar y dejar escrita la regla de orden de salida y el tratamiento de ventas con cantidad cero antes de cambiar la funcion.
 
+## 10. Metodo de resolucion: clientes recurrentes (Dia 2)
+
+Antes de optimizar `clientesRecurrentes`, se aplica el metodo de resolucion de retos para dejar claro el problema y poder contrastar la solucion actual con las alternativas.
+
+### Entender el problema
+
+- **Entrada:** un arreglo `ventas`; cada elemento tiene un identificador de cliente en `venta.cliente`. La funcion acepta opcionalmente un contador para registrar comparaciones.
+- **Salida:** un arreglo con cada codigo de cliente que aparece en mas de una venta, sin duplicados. Se conserva el orden de primera aparicion entre los clientes recurrentes.
+- **Restricciones:** no modificar las ventas recibidas; considerar el arreglo vacio; cada venta cuenta como una compra, incluso si `cantidad` es cero, porque la regla actual compara transacciones y no unidades. Los codigos de cliente se comparan con igualdad estricta. El contador, si se entrega, debe tener `comparaciones` inicializado.
+- **Ejemplos:** `[] -> []`; `[A] -> []`; `[A, B, A] -> [A]`; `[A, B, A, B] -> [A, B]`. La secuencia de ejemplo representa los valores de `venta.cliente`.
+
+### Solucion directa (fuerza bruta)
+
+Para cada venta se revisan todas las otras ventas. Si se encuentra el mismo cliente, se marca como recurrente. Al terminar la busqueda de esa venta, `includes` evita agregar otra vez un codigo ya incluido.
+
+- **Complejidad temporal:** O(n²) por comparar pares. La comprobacion `includes` tambien puede costar hasta O(n) por consulta y, al ejecutarse dentro del ciclo externo, suma como maximo O(n²). No convierte el algoritmo en O(n³), pues no esta dentro del ciclo interior.
+- **Complejidad espacial:** O(u), donde u es el numero de clientes recurrentes distintos; en el peor caso O(n), por el arreglo de salida. Aparte se usan variables escalares O(1).
+- **Fortaleza:** es directa y facilita explicar por que un cliente se repite; no requiere estructuras auxiliares para contar.
+- **Debilidad:** repite comparaciones de pares y escala mal. En 16.000 ventas se observaron 255.984.000 comparaciones y cerca de 9.551 ms en la ejecucion registrada.
+
+### Idea de optimizacion
+
+En lugar de volver a buscar cada cliente en el arreglo, se puede guardar su frecuencia en un `Map`. Una pasada cuenta las compras y una segunda pasada sobre las claves selecciona los que tienen frecuencia mayor que uno. El `Map` mantiene el orden de insercion, por lo que se puede conservar el orden de primera aparicion sin alterar la entrada.
+
+Si hay u clientes unicos, la propuesta requiere O(n + u) tiempo esperado, que se simplifica a O(n), y O(u) memoria. Dos pasadas lineales siguen siendo O(n). La version nueva debe probar los ejemplos anteriores y comparar sus resultados ordenados con la fuerza bruta para las ventas originales y para los datos generados. La implementacion se documenta aqui como propuesta del metodo; no se modifica en esta entrega.
+
+## 11. Implementacion y medicion de clientes recurrentes (Dia 2)
+
+Se completaron las seis fases del metodo de resolucion:
+
+1. **Entender:** la entrada es un arreglo de ventas y el campo `cliente` identifica cada compra. La salida es una lista sin duplicados de quienes aparecen mas de una vez. Una venta con cantidad cero cuenta como compra porque el criterio es la repeticion de transacciones.
+2. **Ejemplos y casos borde:** arreglo vacio -> `[]`; un cliente -> `[]`; `A, B, A` -> `[A]`; `A, B, A, B` -> `[A, B]`. Para comparar algoritmos se ordenan las salidas, pues el orden de descubrimiento puede variar.
+3. **Fuerza bruta:** `clientesRecurrentes` compara cada venta con todas las demas. Hace n(n-1) comparaciones, por lo que su tiempo es O(n²). El resultado puede guardar hasta u clientes, O(u) espacio.
+4. **Optimizar:** usar una estructura de consulta por cliente. Un `Set` separa vistos y repetidos; un `Map` cuenta compras por cliente. Con operaciones de conjunto y mapa esperadas constantes, las nuevas versiones recorren los datos una cantidad fija de veces: O(n) tiempo y O(u) memoria auxiliar, donde u es la cantidad de clientes distintos (peor caso O(n)).
+5. **Implementar:** `clientesRecurrentesSet` usa `has`, `add` y `size`; `comprasPorCliente` acumula conteos con `Map.has`, `get` y `set`; `clientesRecurrentesMap` obtiene desde el mapa las claves con conteo mayor que uno. Las tres funciones de recurrentes permanecen disponibles para contrastar.
+6. **Probar y medir:** `src/comparar_recurrentes.js` ordena las salidas antes de compararlas, prueba las 12 ventas originales y 5.000 generadas, y mide con `console.time` y reloj de alta resolucion.
+
+### Verificacion de resultados
+
+Las tres versiones devolvieron los mismos clientes en ambos conjuntos. En el Día 1 el resultado ordenado fue `[C01, C02, C03]`. Con 5.000 ventas generadas fue `[C01, C02, C03, C04, C05, C06, C07, C08]`. El generador repite los registros originales, por eso cada uno de esos ocho códigos aparece varias veces.
+
+### Tiempos observados
+
+Una ejecución de `node src/comparar_recurrentes.js` produjo estos tiempos aproximados en milisegundos. Se reportan los tiempos de `process.hrtime.bigint`; `console.time` imprime además la duración legible durante la ejecución. La versión original no se corrió con 100.000 ventas por su costo cuadrático.
+
+| Ventas | Original O(n²) | Set O(n) esperado | Map O(n) esperado |
+|---:|---:|---:|---:|
+| 1.000 | 4,958 ms | 0,369 ms | 0,273 ms |
+| 10.000 | 334,726 ms | 7,958 ms | 1,620 ms |
+| 100.000 | Omitido; proyección aproximada 33.473 ms | 6,386 ms | 4,011 ms |
+
+La proyección de la original para 100.000 toma como base los 334,726 ms observados en 10.000 y multiplica por 100, según el crecimiento aproximado n². No se presenta como medición. Set y Map quedaron muy por debajo del requisito de un segundo en 100.000 para esta ejecución. Los tiempos pueden variar por equipo, carga y calentamiento de Node; la clase de crecimiento se justifica por el código, no solo por los cronómetros.
+
+### Intercambio entre tiempo y memoria
+
+La fuerza bruta usa poca memoria auxiliar aparte de la lista resultado, pero repite comparaciones y su tiempo crece cuadráticamente. Set guarda clientes vistos y repetidos, y Map conserva un conteo por cliente; ambos necesitan O(u) memoria auxiliar, hasta O(n) si cada venta tuviera un cliente diferente. A cambio, las búsquedas y actualizaciones son O(1) esperado, de modo que el proceso total crece linealmente. La variante Map crea además arreglos temporales proporcionales a u al filtrar y proyectar sus entradas; su espacio sigue siendo O(u). En este caso el costo adicional de memoria es pequeño frente a la reducción de tiempo.
+
+Para repetir verificación y medición se ejecuta `node src/comparar_recurrentes.js` desde la raíz del proyecto.
+

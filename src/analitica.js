@@ -224,6 +224,25 @@ function clientesRecurrentes(ventas, contador) {
     return recurrentes;
 }
 
+function clientesRecurrentesSet(ventas) {
+    const vistos = new Set();
+    const recurrentes = new Set();
+
+    ventas.forEach(venta => {
+        if (vistos.has(venta.cliente)) {
+            recurrentes.add(venta.cliente);
+        } else {
+            vistos.add(venta.cliente);
+        }
+    });
+
+    if (recurrentes.size === 0) return [];
+
+    // Devuelve los repetidos en orden de primera aparición, como la versión original.
+    return [...new Set(ventas.map(venta => venta.cliente))]
+        .filter(cliente => recurrentes.has(cliente));
+}
+
 function totalCiudadCadena(ventas, ciudad) {
     const ciudadNormalizada = ciudad.trim().toLowerCase();
     let total = 0;
@@ -245,6 +264,28 @@ function totalCiudadCadenaMetodos(ventas, ciudad) {
         .reduce((total, valor) => total + valor, 0);
 }
 
+function comprasPorCliente(ventas) {
+    const conteos = ventas.reduce((conteos, venta) => {
+        const cliente = venta.cliente;
+        if (conteos.has(cliente)) {
+            conteos.set(cliente, conteos.get(cliente) + 1);
+        } else {
+            conteos.set(cliente, 1);
+        }
+        return conteos;
+    }, new Map());
+
+    return conteos;
+}
+
+function clientesRecurrentesMap(ventas) {
+    const conteos = comprasPorCliente(ventas);
+
+    return [...conteos.entries()]
+        .filter(([, compras]) => compras > 1)
+        .map(([cliente]) => cliente);
+}
+
 module.exports = {
     valorVenta,
     totalVendido,
@@ -263,6 +304,9 @@ module.exports = {
     totalPorCiudadInstrumentado,
     primeraVentaInstrumentada,
     clientesRecurrentes,
+    clientesRecurrentesSet,
+    comprasPorCliente,
+    clientesRecurrentesMap,
     totalCiudadCadena,
     totalCiudadCadenaMetodos
 };
