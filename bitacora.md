@@ -195,3 +195,9 @@ La distincion importante en los agrupamientos es que un objeto de resultados no 
 
 El motor conserva `totalCiudadCadena`, la version de ciclo. Las dos son lineales en tiempo y la version encadenada hace el flujo de transformacion explicito, pero en esta consulta el ciclo se lee con facilidad y calcula el total sin construir tres arreglos temporales. Para una funcion que se ejecuta sobre arreglos grandes, O(1) de memoria auxiliar es una ventaja concreta sin sacrificar claridad. `totalCiudadCadenaMetodos` queda exportada para comparar y aprender el encadenamiento.
 
+## 9. Informe de rendimiento v0.2
+
+Se agrego `RENDIMIENTO.md` como informe tecnico con tiempo y espacio de cada funcion exportada por `analitica.js`, las justificaciones tomadas de sus recorridos y estructuras, las mediciones disponibles, una proyeccion para un millon de ventas y el orden de riesgo al crecer los datos. Las cifras instrumentadas se distinguen de los milisegundos medidos: `src/medir.js` cuenta eventos, mientras `src/medir_recurrentes.js` cronometra `clientesRecurrentes`.
+
+La medicion repetida de `clientesRecurrentes` hasta 16.000 ventas registro 9.551 ms y 255.984.000 comparaciones. Con la formula de pares `n(n-1)`, la proyeccion para un millon es aproximadamente 10 h 22 min; es una extrapolacion y puede variar por el equipo y el recolector de basura. Para una siguiente optimizacion, el informe propone contar frecuencias en un `Map`, reduciendo el trabajo esperado a O(n) y usando O(u) memoria, donde u es el numero de clientes unicos. Se debe fijar y dejar escrita la regla de orden de salida y el tratamiento de ventas con cantidad cero antes de cambiar la funcion.
+

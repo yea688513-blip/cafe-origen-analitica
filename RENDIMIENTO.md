@@ -1,0 +1,75 @@
+# Rendimiento del motor de analítica v0.2
+
+Este informe clasifica las funciones exportadas por `src/analitica.js` en tiempo y memoria auxiliar. `n` representa la cantidad de ventas de entrada; `k` es el límite solicitado a `topProductosPorValor`. No se cuenta como espacio auxiliar el arreglo de entrada ni el resultado escalar que devuelve la función.
+
+## Clasificación por función
+
+| Función | Qué hace | Complejidad temporal | Complejidad espacial | Justificación y operaciones/tiempo medido con 10.000 ventas |
+|---|---|---:|---:|---|
+| `valorVenta` | Calcula `precio * cantidad` de una venta. | O(1) | O(1) | Dos accesos y una multiplicación; no crea estructuras. No hay cronometraje individual registrado. |
+| `totalVendido` | Suma el valor de todas las ventas con un ciclo. | O(n) | O(1) | Una visita por venta. La versión instrumentada registra n elementos para n ventas. |
+| `unidadesVendidas` | Suma las cantidades con un ciclo. | O(n) | O(1) | Una visita por venta. No hay cronometraje individual registrado. |
+| `ventaMayor` | Encuentra la venta de mayor valor. | O(n) | O(1) | Un ciclo compara cada venta con el máximo actual; conserva unas pocas variables. |
+| `ticketPromedio` | Cuenta ventas con cantidad positiva y divide el total vendido. | O(n) | O(1) | Dos recorridos secuenciales de n: uno para contar y otro mediante `totalVendido`; `2n` se simplifica a O(n). |
+| `ventasPorCiudad` | Suma las ventas de una ciudad con ciclo. | O(n) | O(1) | Una visita por venta; solo conserva ciudad normalizada y total. |
+| `totalVendidoM` | Suma valores mediante `reduce`. | O(n) | O(1) | `reduce` visita cada venta y no crea arreglos. |
+| `unidadesVendidasM` | Suma unidades mediante `reduce`. | O(n) | O(1) | `reduce` visita cada venta y no crea arreglos. |
+| `ventasPorCiudadM` | Filtra por ciudad y reduce los valores. | O(n) | O(n) | `filter` visita n ventas y crea `ventasFiltradas`; `reduce` visita hasta n coincidencias. Se cuentan `2n` operaciones de recorrido en el peor caso, O(n). |
+| `totalPorCiudad` | Crea el total vendido por cada ciudad. | O(c·n), peor caso O(n²) | O(c), peor caso O(n) | `c` es el número de ciudades distintas. Construye el arreglo de únicas con `map` y `Set`, luego llama `ventasPorCiudad` una vez por ciudad; vuelve a recorrer n ventas por cada una. Guarda el arreglo de ciudades y el objeto de resultados. Con los datos actuales hay c=4; no hay cronometraje de 10.000 registrado. |
+| `unidadesPorProducto` | Suma unidades agrupadas por producto. | O(p·n), peor caso O(n²) | O(p), peor caso O(n) | `p` productos distintos; por cada producto recorre todas las ventas. Guarda la lista de productos únicos y el objeto de totales. Con los datos actuales p=5; no hay cronometraje de 10.000 registrado. |
+| `topProductosPorValor` | Acumula valor por producto, ordena y devuelve los primeros k. | O(n + p log p) | O(p), peor caso O(n) | Recorre ventas para acumular y ordena p productos. En el peor caso p=n, el tiempo es O(n log n). Conserva lista, objeto, entradas y resultado del `slice`; el resultado ocupa O(min(k,p)). No hay cronometraje de 10.000 registrado. |
+| `totalVendidoInstrumentado` | Suma valores y cuenta elementos. | O(n) | O(1) | Cuenta exactamente n elementos y hace n multiplicaciones/acumulaciones; con 10.000 registra 10.000 elementos. No se guardó tiempo de reloj para esta función. |
+| `ventaMayorInstrumentada` | Busca máximo y cuenta visitas/comparaciones. | O(n) | O(1) | Registra n visitas y n comparaciones (2n eventos contados); con 10.000 son 20.000. No se guardó tiempo de reloj. |
+| `totalPorCiudadInstrumentado` | Agrupa ventas por ciudad en una pasada. | O(n) esperado | O(c), peor caso O(n) | Registra n visitas y n revisiones de clave (2n eventos); con 10.000 son 20.000. El objeto de totales usa espacio por ciudad distinta. No se guardó tiempo de reloj. |
+| `primeraVentaInstrumentada` | Devuelve `ventas[0]`. | O(1) | O(1) | Un acceso y un elemento contado, también para n=10.000. No se guardó tiempo de reloj. |
+| `clientesRecurrentes` | Busca para cada venta si el cliente aparece en otra venta y deduplica el resultado. | O(n²) | O(n) | Dos ciclos comparan pares, n(n−1) comparaciones; `includes` está fuera del ciclo interior y su costo acumulado también puede ser cuadrático. Guarda clientes recurrentes. Para 10.000, el contador de pares equivale a 99.990.000 comparaciones; el tiempo no se cronometró exactamente en n=10.000. |
+| `totalCiudadCadena` | Suma las ventas de una ciudad con un ciclo. | O(n) | O(1) | Una visita por venta, sin arreglos temporales. |
+| `totalCiudadCadenaMetodos` | Normaliza, filtra, proyecta valores y suma con `map → filter → map → reduce`. | O(n) | O(n) | Cuatro pasadas lineales y tres arreglos temporales. En n=10.000 devuelve el mismo total que el ciclo: Bogotá, 229.934.000 COP. No se midió tiempo de reloj. |
+
+## Operaciones instrumentadas y mediciones de MiniRetos
+
+Para `totalVendidoInstrumentado`, `ventaMayorInstrumentada`, `totalPorCiudadInstrumentado` y `primeraVentaInstrumentada`, el script `src/medir.js` cuenta eventos sobre arreglos generados de distintos tamaños. Para n=10.000 registra, respectivamente, 10.000, 20.000, 20.000 y 1 evento. Estos son conteos instrumentados, no milisegundos.
+
+`src/medir_recurrentes.js` sí usa cronómetro, además de contar comparaciones. La ejecución registrada durante la preparación de este informe dio:
+
+| n | Comparaciones entre ventas | Tiempo aproximado |
+|---:|---:|---:|
+| 100 | 9.900 | 4 ms |
+| 1.000 | 999.000 | 43 ms |
+| 2.000 | 3.998.000 | 160 ms |
+| 4.000 | 15.996.000 | 473 ms |
+| 8.000 | 63.992.000 | 1.921 ms |
+| 16.000 | 255.984.000 | 9.551 ms |
+
+Los tiempos varían entre ejecuciones y equipos; la cuenta `n(n−1)` no varía. El cronómetro también tiene resolución limitada y el propio instrumento añade trabajo.
+
+## Proyección
+
+La proyección usa la medición más grande de `clientesRecurrentes`, n=16.000 en 9.551 ms, y el número exacto de comparaciones `n(n−1)`. El factor estimado es `t₂/t₁ = [n₂(n₂−1)]/[n₁(n₁−1)]`.
+
+| Tamaño | Tiempo estimado | Base |
+|---:|---:|---|
+| 1.000.000 ventas | 37.308.594 ms (aprox. 10 h 22 min) | Extrapolación desde 16.000; no es una medición real de un millón. |
+
+Esta proyección presupone costo por comparación estable. El recolector de basura, cachés, carga del equipo y el crecimiento del arreglo `recurrentes` pueden cambiar el tiempo real. Se debe interpretar como una alerta de escala, no como una promesa de duración.
+
+## Riesgos al crecer los datos
+
+Ordenados por complejidad temporal de peor caso:
+
+1. **`clientesRecurrentes` — O(n²).** Compara cada venta con casi todas las demás y además usa `includes` para evitar clientes repetidos. El término cuadrático domina rápidamente.
+2. **`totalPorCiudad` y `unidadesPorProducto` — O(n²) en el peor caso.** Para cada categoría distinta vuelven a recorrer todas las ventas. Con pocas categorías el costo práctico se acerca a O(n), pero el código no garantiza un límite constante de categorías.
+3. **`topProductosPorValor` — O(n log n) en el peor caso.** La ordenación domina cuando casi cada venta corresponde a un producto distinto.
+4. **Funciones lineales que hacen más de una pasada** (`ticketPromedio`, `ventasPorCiudadM`, `totalCiudadCadenaMetodos`): siguen siendo O(n), aunque el número de recorridos y arreglos temporales hace mayor el costo constante y la memoria.
+5. **Funciones O(n) de una pasada** (`totalVendido`, `ventasPorCiudad`, `totalPorCiudadInstrumentado`, entre otras): crecen proporcionalmente a la entrada y son las más previsibles entre las que recorren todo el arreglo.
+6. **`primeraVentaInstrumentada` y `valorVenta` — O(1).** No aumentan su trabajo con n.
+
+El criterio es el orden de crecimiento temporal del peor caso; los empates se agrupan y las mediciones sirven para describir el costo observado, no para cambiar la clasificación asintótica.
+
+## Plan de optimización: clientes recurrentes
+
+La primera optimización debe reemplazar la comparación de todos los pares por un conteo en una sola pasada. Se puede mantener un `Map` de cantidad de apariciones por cliente y luego recorrer sus entradas para devolver los clientes con frecuencia mayor que uno. Eso cambia el tiempo esperado de O(n²) a O(n) y usa O(u) espacio, donde u es el número de clientes únicos.
+
+Antes de implementarlo se debe acordar si el resultado mantiene el orden de primera aparición, porque `clientesRecurrentes` actualmente conserva ese orden, y cómo tratar clientes repetidos en ventas con cantidad cero. Para evitar volver a buscar esa decisión, conviene guardar en la bitácora la regla acordada junto al cambio y agregar ejemplos pequeños: sin repetidos, un cliente repetido, varios clientes y entradas vacías.
+
+La optimización reduce el tiempo con un mapa de frecuencias explícito; no requiere estructuras externas ni cambia la interfaz de salida. Su costo adicional es memoria proporcional a los clientes únicos.
