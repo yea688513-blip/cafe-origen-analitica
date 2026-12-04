@@ -198,6 +198,53 @@ function primeraVentaInstrumentada(ventas, contador) {
     return ventas[0];
 }
 
+function clientesRecurrentes(ventas, contador) {
+    const recurrentes = [];
+
+    for (let i = 0; i < ventas.length; i++) {
+        let esRecurrente = false;
+
+        for (let j = 0; j < ventas.length; j++) {
+            if (i !== j) {
+                if (contador) {
+                    contador.comparaciones = contador.comparaciones + 1;
+                }
+
+                if (ventas[i].cliente === ventas[j].cliente) {
+                    esRecurrente = true;
+                }
+            }
+        }
+
+        if (esRecurrente && !recurrentes.includes(ventas[i].cliente)) {
+            recurrentes.push(ventas[i].cliente);
+        }
+    }
+
+    return recurrentes;
+}
+
+function totalCiudadCadena(ventas, ciudad) {
+    const ciudadNormalizada = ciudad.trim().toLowerCase();
+    let total = 0;
+    for (let venta of ventas) {
+        if (venta.ciudad.trim().toLowerCase() === ciudadNormalizada) {
+            total += valorVenta(venta);
+        }
+    }
+    return total;
+}
+
+function totalCiudadCadenaMetodos(ventas, ciudad) {
+    const ciudadNormalizada = ciudad.trim().toLowerCase();
+
+    return ventas
+        .map(venta => ({ ciudad: venta.ciudad.trim().toLowerCase(), valor: valorVenta(venta) }))
+        .filter(venta => venta.ciudad === ciudadNormalizada)
+        .map(venta => venta.valor)
+        .reduce((total, valor) => total + valor, 0);
+}
+
 module.exports = {
     valorVenta,
     totalVendido,
@@ -214,6 +261,9 @@ module.exports = {
     totalVendidoInstrumentado,
     ventaMayorInstrumentada,
     totalPorCiudadInstrumentado,
-    primeraVentaInstrumentada
+    primeraVentaInstrumentada,
+    clientesRecurrentes,
+    totalCiudadCadena,
+    totalCiudadCadenaMetodos
 };
 

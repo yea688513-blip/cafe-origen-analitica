@@ -7,34 +7,14 @@ return listaProductos;
 }*/
 
 
-function generarVenta(n) {
-let auxiliar = [];
-
-
-const ventasGeneradas = [];
-let i = 0;
-while (i < 3) {
-  auxiliar = ventas[Math.floor(Math.random() * ventas.length)];
-  console.log(auxiliar);
-  const comprobar = ventasGeneradas.some(ventaGenerada => ventaGenerada.cliente === auxiliar.cliente);
-    console.log(comprobar);
-    if(comprobar===false){
-      ventasGeneradas[i]=auxiliar;
-       i++;
-    }else if(i ===0){
-      ventasGeneradas[i]=auxiliar;
-       i++;
-    }
+function generarVentas(n) {
+  if (!Number.isInteger(n) || n < 0) {
+    throw new RangeError("n debe ser un entero mayor o igual a cero");
   }
-console.table(ventasGeneradas);
-const ventasF = [];
-for(let k = 0; k<n; k++){
-ventasF[k] = ventasGeneradas[Math.floor(Math.random() * ventasGeneradas.length)];
-ventasF[k].fecha = new Date(2026, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
-ventasF[k].cantidad = Math.floor(Math.random() * 5) + 1;
-}
-console.table(ventasF);
 
+  return Array.from({ length: n }, (_, indice) => ({
+    ...ventas[indice % ventas.length]
+  }));
 }
 
-generarVenta(10);
+module.exports = generarVentas;
