@@ -28,6 +28,12 @@ Para revisar las funciones de análisis:
 node src/verificar.js
 ```
 
+Para comparar las tres versiones de clientes recurrentes, verificar los resultados con datos originales y generados, y medir su tiempo:
+
+```bash
+node src/comparar_recurrentes.js
+```
+
 ## Archivos principales
 
 - `src/datos.js`: registros de ventas usados por el análisis.

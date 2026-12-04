@@ -48,11 +48,11 @@ for (const n of tamanos) {
     }
 
     const etiqueta = `${nombre} n=${n}`;
-    const inicio = process.hrtime.bigint();
     console.time(etiqueta);
+    const inicio = process.hrtime.bigint();
     funcion(ventas);
-    console.timeEnd(etiqueta);
     const tiempoMs = Number(process.hrtime.bigint() - inicio) / 1e6;
+    console.timeEnd(etiqueta);
     mediciones.push({ ventas: n, version: nombre, tiempoMs: Number(tiempoMs.toFixed(3)) });
 
     if (nombre === "original" && n === 10000) tiempoOriginal10kMs = tiempoMs;

@@ -2,6 +2,8 @@
 
 Este informe clasifica las funciones exportadas por `src/analitica.js` en tiempo y memoria auxiliar. `n` representa la cantidad de ventas de entrada; `k` es el límite solicitado a `topProductosPorValor`. No se cuenta como espacio auxiliar el arreglo de entrada ni el resultado escalar que devuelve la función.
 
+Las mediciones de 16.000 y 1.000.000 ventas en la sección de proyección corresponden a la versión original de fuerza bruta de clientes recurrentes. Las implementaciones nuevas con `Set` y `Map`, sus resultados y las mediciones hasta 100.000 ventas se documentan en la sección final y en `bitacora.md`.
+
 ## Clasificación por función
 
 | Función | Qué hace | Complejidad temporal | Complejidad espacial | Justificación y operaciones/tiempo medido con 10.000 ventas |
@@ -23,6 +25,9 @@ Este informe clasifica las funciones exportadas por `src/analitica.js` en tiempo
 | `totalPorCiudadInstrumentado` | Agrupa ventas por ciudad en una pasada. | O(n) esperado | O(c), peor caso O(n) | Registra n visitas y n revisiones de clave (2n eventos); con 10.000 son 20.000. El objeto de totales usa espacio por ciudad distinta. No se guardó tiempo de reloj. |
 | `primeraVentaInstrumentada` | Devuelve `ventas[0]`. | O(1) | O(1) | Un acceso y un elemento contado, también para n=10.000. No se guardó tiempo de reloj. |
 | `clientesRecurrentes` | Busca para cada venta si el cliente aparece en otra venta y deduplica el resultado. | O(n²) | O(n) | Dos ciclos comparan pares, n(n−1) comparaciones; `includes` está fuera del ciclo interior y su costo acumulado también puede ser cuadrático. Guarda clientes recurrentes. Para 10.000, el contador de pares equivale a 99.990.000 comparaciones; el tiempo no se cronometró exactamente en n=10.000. |
+| `clientesRecurrentesSet` | Detecta clientes repetidos usando conjuntos de vistos y recurrentes. | O(n) esperado | O(n) peor caso | Una pasada identifica repeticiones; otra conserva el orden de primera aparición. Usa `Set.has`, `add` y `size`; los clientes y la salida pueden crecer hasta n. |
+| `comprasPorCliente` | Cuenta ventas por cliente y devuelve un `Map`. | O(n) esperado | O(u) | Una pasada actualiza conteos con `Map.has`, `get` y `set`; u es el número de clientes distintos. |
+| `clientesRecurrentesMap` | Devuelve clientes con más de una compra a partir de `comprasPorCliente`. | O(n) esperado | O(u) | Recorre las u entradas del mapa para filtrar y proyectar los recurrentes; los arreglos temporales son proporcionales a u. |
 | `totalCiudadCadena` | Suma las ventas de una ciudad con un ciclo. | O(n) | O(1) | Una visita por venta, sin arreglos temporales. |
 | `totalCiudadCadenaMetodos` | Normaliza, filtra, proyecta valores y suma con `map → filter → map → reduce`. | O(n) | O(n) | Cuatro pasadas lineales y tres arreglos temporales. En n=10.000 devuelve el mismo total que el ciclo: Bogotá, 229.934.000 COP. No se midió tiempo de reloj. |
 
@@ -57,7 +62,7 @@ Esta proyección presupone costo por comparación estable. El recolector de basu
 
 Ordenados por complejidad temporal de peor caso:
 
-1. **`clientesRecurrentes` — O(n²).** Compara cada venta con casi todas las demás y además usa `includes` para evitar clientes repetidos. El término cuadrático domina rápidamente.
+1. **`clientesRecurrentes` — O(n²).** La versión original compara cada venta con casi todas las demás. Las variantes `clientesRecurrentesSet` y `clientesRecurrentesMap` bajan a O(n) esperado, con costo de memoria auxiliar O(n) u O(u).
 2. **`totalPorCiudad` y `unidadesPorProducto` — O(n²) en el peor caso.** Para cada categoría distinta vuelven a recorrer todas las ventas. Con pocas categorías el costo práctico se acerca a O(n), pero el código no garantiza un límite constante de categorías.
 3. **`topProductosPorValor` — O(n log n) en el peor caso.** La ordenación domina cuando casi cada venta corresponde a un producto distinto.
 4. **Funciones lineales que hacen más de una pasada** (`ticketPromedio`, `ventasPorCiudadM`, `totalCiudadCadenaMetodos`): siguen siendo O(n), aunque el número de recorridos y arreglos temporales hace mayor el costo constante y la memoria.
@@ -66,10 +71,6 @@ Ordenados por complejidad temporal de peor caso:
 
 El criterio es el orden de crecimiento temporal del peor caso; los empates se agrupan y las mediciones sirven para describir el costo observado, no para cambiar la clasificación asintótica.
 
-## Plan de optimización: clientes recurrentes
+## Comparación reciente de clientes recurrentes
 
-La primera optimización debe reemplazar la comparación de todos los pares por un conteo en una sola pasada. Se puede mantener un `Map` de cantidad de apariciones por cliente y luego recorrer sus entradas para devolver los clientes con frecuencia mayor que uno. Eso cambia el tiempo esperado de O(n²) a O(n) y usa O(u) espacio, donde u es el número de clientes únicos.
-
-Antes de implementarlo se debe acordar si el resultado mantiene el orden de primera aparición, porque `clientesRecurrentes` actualmente conserva ese orden, y cómo tratar clientes repetidos en ventas con cantidad cero. Para evitar volver a buscar esa decisión, conviene guardar en la bitácora la regla acordada junto al cambio y agregar ejemplos pequeños: sin repetidos, un cliente repetido, varios clientes y entradas vacías.
-
-La optimización reduce el tiempo con un mapa de frecuencias explícito; no requiere estructuras externas ni cambia la interfaz de salida. Su costo adicional es memoria proporcional a los clientes únicos.
+La validación de resultados ordenados y las mediciones actuales están registradas en la sección 11 de `bitacora.md`. Se repiten ejecutando `node src/comparar_recurrentes.js`. La versión original se mide hasta 10.000 ventas; con 100.000 se omite por su costo O(n²). Set y Map se miden hasta 100.000. Las mediciones anteriores de esta sección describen el estado previo y sirven como antecedente.

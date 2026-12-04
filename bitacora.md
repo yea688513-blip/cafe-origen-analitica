@@ -225,7 +225,7 @@ Para cada venta se revisan todas las otras ventas. Si se encuentra el mismo clie
 
 En lugar de volver a buscar cada cliente en el arreglo, se puede guardar su frecuencia en un `Map`. Una pasada cuenta las compras y una segunda pasada sobre las claves selecciona los que tienen frecuencia mayor que uno. El `Map` mantiene el orden de insercion, por lo que se puede conservar el orden de primera aparicion sin alterar la entrada.
 
-Si hay u clientes unicos, la propuesta requiere O(n + u) tiempo esperado, que se simplifica a O(n), y O(u) memoria. Dos pasadas lineales siguen siendo O(n). La version nueva debe probar los ejemplos anteriores y comparar sus resultados ordenados con la fuerza bruta para las ventas originales y para los datos generados. La implementacion se documenta aqui como propuesta del metodo; no se modifica en esta entrega.
+Con u clientes unicos, la optimizacion requiere O(n + u) tiempo esperado, que se simplifica a O(n), y O(u) memoria. Dos pasadas lineales siguen siendo O(n). La implementacion y su verificacion con resultados ordenados se registran en la seccion 11.
 
 ## 11. Implementacion y medicion de clientes recurrentes (Dia 2)
 
@@ -244,15 +244,15 @@ Las tres versiones devolvieron los mismos clientes en ambos conjuntos. En el Dí
 
 ### Tiempos observados
 
-Una ejecución de `node src/comparar_recurrentes.js` produjo estos tiempos aproximados en milisegundos. Se reportan los tiempos de `process.hrtime.bigint`; `console.time` imprime además la duración legible durante la ejecución. La versión original no se corrió con 100.000 ventas por su costo cuadrático.
+Una ejecución de `node src/comparar_recurrentes.js` produjo estos tiempos aproximados en milisegundos. El cronómetro de alta resolución mide solo la llamada a la función; `console.time` imprime además la duración legible. La versión original no se corrió con 100.000 ventas por su costo cuadrático.
 
 | Ventas | Original O(n²) | Set O(n) esperado | Map O(n) esperado |
 |---:|---:|---:|---:|
-| 1.000 | 4,958 ms | 0,369 ms | 0,273 ms |
-| 10.000 | 334,726 ms | 7,958 ms | 1,620 ms |
-| 100.000 | Omitido; proyección aproximada 33.473 ms | 6,386 ms | 4,011 ms |
+| 1.000 | 11,966 ms | 0,336 ms | 0,149 ms |
+| 10.000 | 973,250 ms | 1,794 ms | 1,347 ms |
+| 100.000 | Omitido; proyección aproximada 97.325 ms | 17,421 ms | 10,661 ms |
 
-La proyección de la original para 100.000 toma como base los 334,726 ms observados en 10.000 y multiplica por 100, según el crecimiento aproximado n². No se presenta como medición. Set y Map quedaron muy por debajo del requisito de un segundo en 100.000 para esta ejecución. Los tiempos pueden variar por equipo, carga y calentamiento de Node; la clase de crecimiento se justifica por el código, no solo por los cronómetros.
+La proyección de la original para 100.000 toma como base los 973,250 ms observados en 10.000 y multiplica por 100, según el crecimiento aproximado n². No se presenta como medición. Set y Map quedaron muy por debajo del requisito de un segundo en 100.000 para esta ejecución. Los tiempos pueden variar por equipo, carga y calentamiento de Node; la clase de crecimiento se justifica por el código, no solo por los cronómetros.
 
 ### Intercambio entre tiempo y memoria
 
