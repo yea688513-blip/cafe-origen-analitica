@@ -1,4 +1,4 @@
-﻿# BitA¡cora del Proyecto: CafA© Origen AnalA­tica
+# BitA¡cora del Proyecto: CafA© Origen AnalA­tica
 
 ## 1. ConfiguraciA³n y Estructura Inicial
 - **Repositorio:** `cafe-origen-analitica` (inicializado con Git y vinculado a un repositorio pAºblico en GitHub con el mismo nombre).
@@ -227,36 +227,31 @@ En lugar de volver a buscar cada cliente en el arreglo, se puede guardar su frec
 
 Con u clientes unicos, la optimizacion requiere O(n + u) tiempo esperado, que se simplifica a O(n), y O(u) memoria. Dos pasadas lineales siguen siendo O(n). La implementacion y su verificacion con resultados ordenados se registran en la seccion 11.
 
-## 11. Implementacion y medicion de clientes recurrentes (Dia 2)
+## 11. Implementaci?n, verificaci?n y medici?n de clientes recurrentes (D?a 2)
 
-Se completaron las seis fases del metodo de resolucion:
+El script `src/comparar_recurrentes.js` compara resultados ordenados de la versi?n original, Set y Map, de forma que el orden de salida no afecta la comprobaci?n. Cuenta cada transacci?n como compra, incluso cuando la cantidad es cero.
 
-1. **Entender:** la entrada es un arreglo de ventas y el campo `cliente` identifica cada compra. La salida es una lista sin duplicados de quienes aparecen mas de una vez. Una venta con cantidad cero cuenta como compra porque el criterio es la repeticion de transacciones.
-2. **Ejemplos y casos borde:** arreglo vacio -> `[]`; un cliente -> `[]`; `A, B, A` -> `[A]`; `A, B, A, B` -> `[A, B]`. Para comparar algoritmos se ordenan las salidas, pues el orden de descubrimiento puede variar.
-3. **Fuerza bruta:** `clientesRecurrentes` compara cada venta con todas las demas. Hace n(n-1) comparaciones, por lo que su tiempo es O(n²). El resultado puede guardar hasta u clientes, O(u) espacio.
-4. **Optimizar:** usar una estructura de consulta por cliente. Un `Set` separa vistos y repetidos; un `Map` cuenta compras por cliente. Con operaciones de conjunto y mapa esperadas constantes, las nuevas versiones recorren los datos una cantidad fija de veces: O(n) tiempo y O(u) memoria auxiliar, donde u es la cantidad de clientes distintos (peor caso O(n)).
-5. **Implementar:** `clientesRecurrentesSet` usa `has`, `add` y `size`; `comprasPorCliente` acumula conteos con `Map.has`, `get` y `set`; `clientesRecurrentesMap` obtiene desde el mapa las claves con conteo mayor que uno. Las tres funciones de recurrentes permanecen disponibles para contrastar.
-6. **Probar y medir:** `src/comparar_recurrentes.js` ordena las salidas antes de compararlas, prueba las 12 ventas originales y 5.000 generadas, y mide con `console.time` y reloj de alta resolucion.
+### Verificaci?n de resultados
 
-### Verificacion de resultados
+Las tres versiones coinciden para los datos del D?a 1 y para 5.000 ventas generadas:
 
-Las tres versiones devolvieron los mismos clientes en ambos conjuntos. En el Día 1 el resultado ordenado fue `[C01, C02, C03]`. Con 5.000 ventas generadas fue `[C01, C02, C03, C04, C05, C06, C07, C08]`. El generador repite los registros originales, por eso cada uno de esos ocho códigos aparece varias veces.
+- D?a 1 (12 ventas): `[C01, C02, C03]`.
+- 5.000 ventas: `[C01, C02, C03, C04, C05, C06, C07, C08]`.
 
-### Tiempos observados
+### Mediciones de tiempo
 
-Una ejecución de `node src/comparar_recurrentes.js` produjo estos tiempos aproximados en milisegundos. El cronómetro de alta resolución mide solo la llamada a la función; `console.time` imprime además la duración legible. La versión original no se corrió con 100.000 ventas por su costo cuadrático.
+Cada funci?n se calienta una vez y se mide cinco veces; se informa la mediana con `process.hrtime.bigint()`. El cron?metro cubre solo la llamada a la funci?n. La original se ejecuta hasta 10.000 ventas; se omite con 100.000 por su crecimiento O(n?). Para esa celda se muestra una proyecci?n cuadr?tica basada en 10.000, no una medici?n.
 
-| Ventas | Original O(n²) | Set O(n) esperado | Map O(n) esperado |
+| Ventas | Original O(n?) | Set O(n) esperado | Map O(n) esperado |
 |---:|---:|---:|---:|
-| 1.000 | 11,966 ms | 0,336 ms | 0,149 ms |
-| 10.000 | 973,250 ms | 1,794 ms | 1,347 ms |
-| 100.000 | Omitido; proyección aproximada 97.325 ms | 17,421 ms | 10,661 ms |
+| 1.000 | 2,434 ms | 0,047 ms | 0,032 ms |
+| 10.000 | 266,236 ms | 0,362 ms | 0,242 ms |
+| 100.000 | Omitido; proyecci?n ~26.624 ms | 3,640 ms | 2,765 ms |
 
-La proyección de la original para 100.000 toma como base los 973,250 ms observados en 10.000 y multiplica por 100, según el crecimiento aproximado n². No se presenta como medición. Set y Map quedaron muy por debajo del requisito de un segundo en 100.000 para esta ejecución. Los tiempos pueden variar por equipo, carga y calentamiento de Node; la clase de crecimiento se justifica por el código, no solo por los cronómetros.
+Estos tiempos son una captura de una ejecuci?n y dependen del equipo, carga y versi?n de Node. Al repetir el comando, pueden cambiar.
 
 ### Intercambio entre tiempo y memoria
 
-La fuerza bruta usa poca memoria auxiliar aparte de la lista resultado, pero repite comparaciones y su tiempo crece cuadráticamente. Set guarda clientes vistos y repetidos, y Map conserva un conteo por cliente; ambos necesitan O(u) memoria auxiliar, hasta O(n) si cada venta tuviera un cliente diferente. A cambio, las búsquedas y actualizaciones son O(1) esperado, de modo que el proceso total crece linealmente. La variante Map crea además arreglos temporales proporcionales a u al filtrar y proyectar sus entradas; su espacio sigue siendo O(u). En este caso el costo adicional de memoria es pequeño frente a la reducción de tiempo.
+La versi?n original conserva principalmente la lista resultado, que ocupa hasta O(u), pero compara pares repetidamente y tarda O(n?). Set almacena clientes vistos y recurrentes; Map guarda un conteo por cliente. Ambas usan O(u) memoria auxiliar, hasta O(n), a cambio de b?squedas esperadas O(1) y tiempo total O(n) esperado. Map forma adem?s arreglos temporales proporcionales a u. La soluci?n optimizada usa m?s memoria para reducir de forma marcada el tiempo al crecer las ventas.
 
-Para repetir verificación y medición se ejecuta `node src/comparar_recurrentes.js` desde la raíz del proyecto.
-
+Para repetir validaci?n y medici?n: `node src/comparar_recurrentes.js`.

@@ -35,24 +35,32 @@ verificarMismoResultado("Datos del Día 1", ventasDia1);
 verificarMismoResultado("5.000 ventas generadas", generarVentas(5000));
 
 const tamanos = [1000, 10000, 100000];
+const repeticiones = 5;
 const mediciones = [];
 let tiempoOriginal10kMs;
+
+function medirMediana(funcion, ventas) {
+  funcion(ventas); // calentamiento fuera del cron?metro
+  const tiempos = [];
+  for (let i = 0; i < repeticiones; i++) {
+    const inicio = process.hrtime.bigint();
+    funcion(ventas);
+    tiempos.push(Number(process.hrtime.bigint() - inicio) / 1e6);
+  }
+  tiempos.sort((a, b) => a - b);
+  return tiempos[Math.floor(tiempos.length / 2)];
+}
 
 for (const n of tamanos) {
   const ventas = generarVentas(n);
 
   for (const [nombre, funcion] of versiones) {
     if (nombre === "original" && n === 100000) {
-      mediciones.push({ ventas: n, version: nombre, tiempoMs: "Omitido (O(n²))" });
+      mediciones.push({ ventas: n, version: nombre, tiempoMs: "Omitido (O(n?))" });
       continue;
     }
 
-    const etiqueta = `${nombre} n=${n}`;
-    console.time(etiqueta);
-    const inicio = process.hrtime.bigint();
-    funcion(ventas);
-    const tiempoMs = Number(process.hrtime.bigint() - inicio) / 1e6;
-    console.timeEnd(etiqueta);
+    const tiempoMs = medirMediana(funcion, ventas);
     mediciones.push({ ventas: n, version: nombre, tiempoMs: Number(tiempoMs.toFixed(3)) });
 
     if (nombre === "original" && n === 10000) tiempoOriginal10kMs = tiempoMs;
@@ -62,12 +70,10 @@ for (const n of tamanos) {
 if (tiempoOriginal10kMs !== undefined) {
   mediciones.push({
     ventas: 100000,
-    version: "original (proyección)",
+    version: "original (proyecci?n)",
     tiempoMs: Number((tiempoOriginal10kMs * 100).toFixed(0))
   });
 }
 
-console.log("Resumen de tiempos (ms; la proyección no es una medición):");
+console.log("Resumen de tiempos (ms; mediana de cinco ejecuciones despu?s del calentamiento):");
 console.table(mediciones);
-
-console.log("Conteos Map en Día 1:", [...comprasPorCliente(ventasDia1).entries()]);

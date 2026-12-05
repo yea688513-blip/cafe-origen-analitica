@@ -1,6 +1,3 @@
-﻿const ventas = require("./datos.js");
-
-
 function valorVenta(venta) {
     return venta.precio * venta.cantidad;
 }
@@ -285,6 +282,7 @@ function clientesRecurrentesMap(ventas) {
         .filter(([, compras]) => compras > 1)
         .map(([cliente]) => cliente);
 }
+
 
 module.exports = {
     valorVenta,

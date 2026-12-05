@@ -74,3 +74,33 @@ El criterio es el orden de crecimiento temporal del peor caso; los empates se ag
 ## Comparación reciente de clientes recurrentes
 
 La validación de resultados ordenados y las mediciones actuales están registradas en la sección 11 de `bitacora.md`. Se repiten ejecutando `node src/comparar_recurrentes.js`. La versión original se mide hasta 10.000 ventas; con 100.000 se omite por su costo O(n²). Set y Map se miden hasta 100.000. Las mediciones anteriores de esta sección describen el estado previo y sirven como antecedente.
+
+## Comparaci?n actual de clientes recurrentes
+
+El script `src/comparar_recurrentes.js` compara resultados ordenados de la versi?n original, Set y Map con los datos del D?a 1 y con 5.000 ventas generadas. Tambi?n mide 1.000, 10.000 y 100.000 ventas generadas. Calienta cada funci?n y reporta la mediana de cinco ejecuciones con `process.hrtime.bigint()`.
+
+Las tres versiones devolvieron `[C01, C02, C03]` para el D?a 1 y `[C01, C02, C03, C04, C05, C06, C07, C08]` para 5.000 ventas. Tiempos en milisegundos:
+
+| Ventas | Original O(n?) | Set O(n) esperado | Map O(n) esperado |
+|---:|---:|---:|---:|
+| 1.000 | 5,445 | 0,093 | 0,074 |
+| 10.000 | 659,157 | 1,059 | 0,625 |
+| 100.000 | Omitido; proyecci?n ~65.916 ms | 17,485 | 7,330 |
+
+La proyecci?n de la original multiplica por 100 la mediana de 10.000, bajo el supuesto de crecimiento cuadr?tico; no es una medici?n. Los tiempos dependen del equipo y la carga. Repite con `node src/comparar_recurrentes.js`.
+
+Set guarda clientes vistos y repetidos; Map cuenta cada cliente distinto. Ambos usan O(u) memoria auxiliar, donde u es el n?mero de clientes distintos, y reducen el tiempo de O(n?) a O(n) esperado mediante consultas de costo esperado constante. Map crea arreglos temporales de tama?o O(u). La versi?n original usa una lista de resultado O(u), pero repite comparaciones cuadr?ticas. Las nuevas versiones gastan m?s memoria para reducir el tiempo en entradas grandes.## Comparaci?n actual de clientes recurrentes
+
+`src/comparar_recurrentes.js` comprueba las salidas ordenadas de la versi?n original, Set y Map con los datos del D?a 1 y 5.000 ventas generadas. Tambi?n mide 1.000, 10.000 y 100.000 ventas: calienta cada funci?n y reporta la mediana de cinco ejecuciones cronometradas con `process.hrtime.bigint()`.
+
+Las tres versiones coincidieron: `[C01, C02, C03]` para el D?a 1 y `[C01, C02, C03, C04, C05, C06, C07, C08]` para 5.000 ventas. Una ejecuci?n dio estos tiempos en milisegundos:
+
+| Ventas | Original O(n?) | Set O(n) esperado | Map O(n) esperado |
+|---:|---:|---:|---:|
+| 1.000 | 2,434 | 0,047 | 0,032 |
+| 10.000 | 266,236 | 0,362 | 0,242 |
+| 100.000 | Omitido; proyecci?n ~26.624 ms | 3,640 | 2,765 |
+
+La proyecci?n original multiplica por 100 la mediana de 10.000 suponiendo crecimiento cuadr?tico; no es una medici?n de 100.000. Los tiempos var?an con el equipo y su carga.
+
+Set conserva clientes vistos y repetidos; Map almacena un conteo por cliente. Ambos requieren O(u) memoria auxiliar, donde u es el n?mero de clientes distintos, y reducen el tiempo de O(n?) a O(n) esperado gracias a consultas de costo esperado constante. Map crea adem?s arreglos temporales O(u). La versi?n original usa una lista resultado O(u), pero realiza comparaciones repetidas. Las nuevas estructuras gastan m?s memoria para ahorrar tiempo a medida que crece n.
