@@ -14,11 +14,11 @@ for (const n of tamanos) {
     const contador = { comparaciones: 0 };
     const etiqueta = `clientesRecurrentes n=${n}`;
 
-    const inicio = process.hrtime.bigint();
+    const inicio = performance.now();
     console.time(etiqueta);
     clientesRecurrentes(ventas, contador);
     console.timeEnd(etiqueta);
-    const tiempoMs = Number(process.hrtime.bigint() - inicio) / 1e6;
+    const tiempoMs = performance.now() - inicio;
     tiempoUltimo = tiempoMs;
 
     resultados.push({
@@ -36,8 +36,8 @@ const factor1M = 1000000 / 16000;
 const estimacion100k = tiempoUltimo * factor100k * factor100k;
 const estimacion1M = tiempoUltimo * factor1M * factor1M;
 
-console.log('Estimacion para 100.000 ventas (ms):', Math.round(estimacion100k));
-console.log('Estimacion para 1.000.000 ventas (ms):', Math.round(estimacion1M));
+console.log('Estimacion para 100.000 ventas (ms):', Math.floor(estimacion100k + 0.5));
+console.log('Estimacion para 1.000.000 ventas (ms):', Math.floor(estimacion1M + 0.5));
 
 if (estimacion100k < 120000) {
     const ventas100k = generarVentas(100000);
@@ -49,3 +49,4 @@ if (estimacion100k < 120000) {
 } else {
     console.log('No se ejecuto n=100.000 porque la estimacion supera los dos minutos.');
 }
+

@@ -70,9 +70,9 @@ function ejecutarV10(ventas) {
 }
 
 function medirMs(funcion, ventas) {
-    const inicio = process.hrtime.bigint();
+    const inicio = performance.now();
     funcion(ventas);
-    return Number(process.hrtime.bigint() - inicio) / 1e6;
+    return performance.now() - inicio;
 }
 
 const resultados = [];

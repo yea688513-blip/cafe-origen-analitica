@@ -1,4 +1,10 @@
-﻿function valorVenta(venta) {
+﻿const ventasDiarias = [
+    320, 410, 280, 390, 510, 620, 700, 300, 290, 450,
+    480, 530, 610, 680, 350, 330, 420, 470, 560, 640,
+    710, 380, 360, 440, 500, 590, 650, 720, 400, 370
+];
+
+function valorVenta(venta) {
     return venta.precio * venta.cantidad;
 }
 
@@ -110,7 +116,7 @@ function topProductosPorValor(ventas, k) {
         }
         totales[producto] += valorVenta(venta);
     }
-    const entradas = [...Object.entries(totales)];
+    const entradas = Object.entries(totales);
     entradas.sort((a, b) => b[1] - a[1]);
     return entradas.slice(0, k);
 }
@@ -299,8 +305,11 @@ function productoEstrellaPorCiudad(ventas) {
             conteoPorCiudad.set(ciudad, new Map());
         }
         const conteoProductos = conteoPorCiudad.get(ciudad);
-        const actual = conteoProductos.get(venta.producto) || 0;
-        conteoProductos.set(venta.producto, actual + 1);
+        if (conteoProductos.has(venta.producto)) {
+            conteoProductos.set(venta.producto, conteoProductos.get(venta.producto) + 1);
+        } else {
+            conteoProductos.set(venta.producto, 1);
+        }
     }
 
     const resultado = {};
@@ -334,7 +343,7 @@ function primerClienteUnico(ventas) {
 }
 
 function mejorSemanaBruta(dias, k) {
-    if (!Array.isArray(dias) || k <= 0 || k > dias.length) {
+    if (k <= 0 || k > dias.length) {
         return null;
     }
 
@@ -356,7 +365,7 @@ function mejorSemanaBruta(dias, k) {
 }
 
 function mejorSemana(dias, k) {
-    if (!Array.isArray(dias) || k <= 0 || k > dias.length) {
+    if (k <= 0 || k > dias.length) {
         return null;
     }
 
@@ -372,7 +381,8 @@ function mejorSemana(dias, k) {
         sumaVentana = sumaVentana + dias[i] - dias[i - k];
         if (sumaVentana > mejorTotal) {
             mejorTotal = sumaVentana;
-            diaInicio = i - k + 2;
+            const indiceInicio = i - k + 1;
+            diaInicio = indiceInicio + 1;
         }
     }
 
@@ -380,7 +390,7 @@ function mejorSemana(dias, k) {
 }
 
 function parMasCercano(precios, presupuesto) {
-    if (!Array.isArray(precios) || precios.length < 2) {
+    if (precios.length < 2) {
         return null;
     }
 
@@ -436,5 +446,6 @@ module.exports = {
     primerClienteUnico,
     mejorSemanaBruta,
     mejorSemana,
-    parMasCercano
+    parMasCercano,
+    ventasDiarias
 };

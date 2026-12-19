@@ -1,59 +1,33 @@
-# Auditoria tecnica final - cafe-origen-analitica
+﻿# Auditoria final de los MiniRetos
 
-Auditoria completa de los 12 MiniRetos despues de aplicar correcciones, completar los modulos faltantes y ejecutar las pruebas reales.
+Verificacion realizada el 18/12/2026 desde la carpeta de trabajo actual con Node v27.0.0-alpha.0.0.0. No se hicieron commits ni push.
 
-## Resultados de ejecucion inicial (antes de corregir)
-
-| Script | Resultado inicial | Detalle |
-|---|---|---|
-| `node src/explorar.js` | EXIT 0 | Mostraba 12 registros, primero, ultimo, posicion 4 y tabla |
-| `node src/pruebas.js` | EXIT 1 | `SyntaxError` en `src/analitica.js:226` por `function clientes` incompleta |
-| `node src/verificar.js` | EXIT 1 | Mismo `SyntaxError` en `src/analitica.js:226` |
-| `node src/medir.js` | EXIT 1 | Mismo `SyntaxError` en `src/analitica.js:226` |
-| `node src/comparar_ciudad.js` | EXIT 1 | Mismo `SyntaxError` en `src/analitica.js:226` |
-| `node src/comparar_recurrentes.js` | EXIT 1 | Mismo `SyntaxError` en `src/analitica.js:226` |
-| `node src/reporte.js` | EXIT 1 | Mismo `SyntaxError` en `src/analitica.js:226` |
-| `node src/reporte.js 100000` | EXIT 1 | Mismo `SyntaxError` en `src/analitica.js:226` |
-
-## Matriz de cumplimiento final (MiniRetos 1 a 12)
-
-| MiniReto | Requisito | Estado | Evidencia (archivo y linea) | Accion |
+| MiniReto | Requisito | Estado | Evidencia final | Accion pendiente |
 |---|---|---|---|---|
-| 1 | Estructura base (`src/datos.js`, `src/analitica.js`, `src/explorar.js`, `bitacora.md`, `README.md`) y repo publico | ✅ cumple | Raiz del repo y `git remote -v` | Conservado |
-| 1 | `src/datos.js` con 12 registros exactos (incluyendo `'medellín '` y `cantidad: 0`) | ✅ cumple | `src/datos.js:1-16` | Conservado intacto |
-| 1 | `src/explorar.js` corre sin errores y muestra cantidad, primero, ultimo, `ventas[4].producto` y tabla | ✅ cumple | `src/explorar.js:1-7` | Conservado |
-| 1 | `bitacora.md` con diccionario de datos y 3+ casos borde con decision | ✅ cumple | `bitacora.md` secciones 2 y 3 | Reescrito limpio sin tildes y con ñ |
-| 2 | 6 funciones con `for...of`, sin `map`/`filter`/`reduce` ni variables globales | ✅ cumple | `src/analitica.js` (`valorVenta`..`ventasPorCiudad`) | Corregido `SyntaxError` |
-| 2 | `totalVendido = 985000` y `ventasPorCiudad(ventas, "Medellín") = 356000` | ✅ cumple | `node src/pruebas.js` | Verificado |
-| 2 | Sin fallos ni `NaN` con `[]`, documentado | ✅ cumple | `node src/pruebas.js` y `bitacora.md` seccion 4 | Verificado |
-| 2 | Pseudocodigo de cada indicador y 2+ trazas manuales | ✅ cumple | `bitacora.md` seccion 4 | Agregado |
-| 3 | `totalVendidoM`, `unidadesVendidasM`, `ventasPorCiudadM` con metodos | ✅ cumple | `src/analitica.js` | Verificado con `verificar.js` |
-| 3 | `src/verificar.js` muestra `OK` en todos los pares y orden conservado | ✅ cumple | `node src/verificar.js` | Actualizado y verificado |
-| 3 | `totalPorCiudad` devuelve 4 ciudades sin duplicados; `unidadesPorProducto` y `topProductosPorValor` sin mutar | ✅ cumple | `src/analitica.js` (todas O(n) en acumulacion) | Optimizado y verificado |
-| 3 | `bitacora.md` responde las 5 preguntas por funcion | ✅ cumple | `bitacora.md` seccion 5 | Agregado |
-| 4 | `src/reporte.js` con formato `es-CO`, sin `NaN` ni `undefined` | ✅ cumple | `node src/reporte.js` | Actualizado a v1.0 y verificado |
-| 4 | `ventasDelDia` exportada y mostrada para dia con ventas y dia sin ventas | ✅ cumple | `src/analitica.js` y `src/reporte.js` | Exportada y verificada |
-| 4 | Registro de depuracion de los 2 errores en `bitacora.md` | ✅ cumple | `bitacora.md` seccion 6 | Agregado |
-| 4 | `README.md` explica que es, como ejecutar y preguntas | ✅ cumple | `README.md` | Reescrito para v1.0 |
-| 5 | `src/generador.js` con listas fijas, cliente al azar `1..n/3`, cantidad `1..5` | ✅ cumple | `src/generador.js` | Reescrito sin comentarios |
-| 5 | 4 funciones instrumentadas con objeto contador y `src/medir.js` con `generarVentas` | ✅ cumple | `src/analitica.js` y `src/medir.js` | Verificado |
-| 5 | Prediccion previa, tabla real y Big O justificado en `bitacora.md` | ✅ cumple | `bitacora.md` seccion 7 | Actualizado con mediciones reales |
-| 6 | `clientesRecurrentes` con ciclo `j = i + 1` devuelve `C01, C02, C03` en Dia 1 | ✅ cumple | `src/analitica.js` y `node src/medir_recurrentes.js` | Ajustado y verificado |
-| 6 | Mediciones 1k, 2k, 4k, 8k, 16k, 100k, traza de 5 ventas, costo `includes` y conclusion negocio | ✅ cumple | `bitacora.md` seccion 8 y `RENDIMIENTO.md` seccion 3 | Actualizado con datos reales |
-| 7 | `totalCiudadCadena` (cadena) y `totalCiudadUnaPasada` (ciclo) coinciden con 10.000 ventas | ✅ cumple | `src/analitica.js` y `node src/comparar_ciudad.js` | Renombrado y verificado |
-| 7 | Recorridos, arreglos nuevos, `O(4n) = O(n)`, espacio de todas las funciones y decision final | ✅ cumple | `bitacora.md` seccion 9 y `RENDIMIENTO.md` seccion 1 | Actualizado |
-| 8 | `RENDIMIENTO.md` completo con tabla, proyeccion 1M, riesgos y plan de optimizacion | ✅ cumple | `RENDIMIENTO.md` | Reescrito limpio sin duplicados |
-| 8 | Observacion real de un compañero en `bitacora.md` | ⚠️ parcial | `bitacora.md` seccion 10 | Marcado `PENDIENTE: completar por mi` (no inventado) |
-| 9 | `clientesRecurrentesSet`, `comprasPorCliente`, `clientesRecurrentesMap` en O(n) | ✅ cumple | `src/analitica.js` | Limpio y verificado |
-| 9 | `src/comparar_recurrentes.js` verifica ordenados (Dia 1 y 5.000) y mide 1k, 10k, 100k (< 1 s) | ✅ cumple | `node src/comparar_recurrentes.js` (Set 7,49 ms; Map 5,055 ms) | Limpiado y verificado |
-| 9 | 6 fases del metodo e intercambio tiempo/memoria en `bitacora.md` | ✅ cumple | `bitacora.md` seccion 11 | Reescrito limpio |
-| 10 | `src/catalogo.js` con los 8 productos y precios exactos | ✅ cumple | `src/catalogo.js` | Creado |
-| 10 | `comboRegaloBruta`, `comboRegalo`, `productoEstrellaPorCiudad`, `primerClienteUnico` | ✅ cumple | `src/analitica.js` y `node src/pruebas_combos.js` | Implementado y verificado |
-| 10 | Traza 87.000, desempate y complejidades O(n) en `bitacora.md` | ✅ cumple | `bitacora.md` seccion 12 | Documentado |
-| 11 | `src/septiembre.js`, `mejorSemanaBruta`, `mejorSemana`, `parMasCercano` | ✅ cumple | `src/analitica.js` y `node src/pruebas_racha.js` | Implementado y verificado |
-| 11 | Ventana 3 posiciones, comparacion 100.000 dias, traza punteros 100.000 y Big O en `bitacora.md` | ✅ cumple | `bitacora.md` seccion 13 | Documentado |
-| 12 | `src/reporte.js` v1.0 integrado con `process.argv`; `100000` ventas en < 5 s | ✅ cumple | `node src/reporte.js 100000` (74,65 ms) | Implementado y verificado |
-| 12 | `RENDIMIENTO.md` con comparacion v0.1 vs v1.0 (10k y 100k) y tabla actualizada | ✅ cumple | `RENDIMIENTO.md` seccion 7 y `src/comparar_reportes.js` | Medido realmente |
-| 12 | `README.md` como documentacion de producto v1.0 | ✅ cumple | `README.md` | Actualizado |
-| 12 | `bitacora.md` con resumen semanal de los 12 MiniRetos | ✅ cumple | `bitacora.md` seccion 14 | Completado |
-| 12 | Commit v1.0 y verificacion con clon limpio | ⚠️ parcial | Se realiza en Pasos 5 y 6 | En curso |
+| 1 | Doce datos originales, exploracion, diccionario y casos borde | Cumple | `node src/explorar.js` imprime 12 registros, primero, ultimo, posicion 4 y tabla; `bitacora.md` documenta campos y casos borde | Ninguna |
+| 2 | Indicadores con ciclos y pruebas de arreglos completo, uno y vacio | Cumple | `node src/pruebas.js`: total $985.000, unidades 21, incluye `medellín ` al consultar Medellín y casos borde | Ninguna |
+| 3 | Metodos de arreglo, agrupaciones, ranking y no mutacion | Cumple | `node src/verificar.js`: resultados OK, cuatro ciudades y orden original conservado | Ninguna |
+| 4 | Reporte v0.1, consulta diaria y correccion documentada | Cumple | Historial con commit `221adb7`; `src/comparar_reportes.js` conserva la comparacion v0.1; `bitacora.md` registra depuracion y consulta por fecha | Ninguna |
+| 5 | Generador e instrumentacion de operaciones | Cumple | `node src/medir.js` muestra conteos para n=100, 1.000, 10.000 y 100.000 | Ninguna |
+| 6 | Diagnostico cuadratico de clientes recurrentes | Cumple | `node src/medir_recurrentes.js`: 4.999.950.000 comparaciones y 129.765 s para 100.000 ventas | Ninguna |
+| 7 | Comparacion de agrupacion por ciudad | Cumple | `node src/comparar_ciudad.js`: ambos metodos devuelven el mismo total; `coinciden: true` | Ninguna |
+| 8 | Informe v0.2, riesgos, proyeccion y observacion de companero | Parcial | `RENDIMIENTO.md` contiene complejidades, mediciones, proyecciones, riesgos y plan. `bitacora.md` conserva la seccion de observacion pendiente | Registrar la observacion real de un companero; no se invento |
+| 9 | Recurrentes optimizados con Set y Map | Cumple | `node src/comparar_recurrentes.js`: Dia 1 OK; medianas para 1.000 y 10.000, y versiones Set/Map para 100.000 | Ninguna |
+| 10 | Combos, frecuencia por ciudad y primer cliente unico | Cumple | `node src/pruebas.js`: 87.000 y 61.000 coinciden entre versiones, 50.000 no tiene solucion, C04 es el primer cliente unico | Ninguna |
+| 11 | Ventana deslizante, dos punteros y casos borde | Cumple | `node src/pruebas.js`: septiembre devuelve dia 24 y total 3.670; fuerza bruta y ventana coinciden con 100.000 dias; presupuestos probados | Ninguna |
+| 12 | Reporte integrado, comparacion, documentacion y ejecucion de entrega | Cumple | `node src/reporte.js 100000`: 155,619 ms; sin `NaN`, `undefined` ni `Error`. `node --check` paso para todos los JS de `src` | Ninguna |
+
+## Comprobaciones finales
+
+- Se ejecutaron desde esta carpeta `explorar.js`, `pruebas.js`, `verificar.js`, `medir.js`, `comparar_ciudad.js`, `medir_recurrentes.js`, `comparar_recurrentes.js`, `comparar_reportes.js`, `reporte.js` y `reporte.js 100000`.
+- `pruebas.js` reune pruebas de indicadores, combos, frecuencias, semanas y presupuestos.
+- Se comprobo que ningun archivo importa `pruebas_combos.js`, `pruebas_racha.js` ni `Abrir reporte.bat`; esos archivos fueron eliminados con autorizacion del usuario.
+- Los resultados fijos de negocio se mantienen: total $985.000, 21 unidades, Medellin $356.000, cliente C04, combo de $87.000 y mejor semana de septiembre de 3.670.
+- Los tiempos cambian entre ejecuciones porque las ventas generadas son aleatorias y dependen del equipo.
+
+## Pendiente externo
+
+El MiniReto 8 requiere una observacion de una persona real. Se deja marcado como pendiente hasta que el companero revise el informe y comparta su comentario.
+
+
+

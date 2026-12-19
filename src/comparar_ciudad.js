@@ -6,13 +6,13 @@ const {
 
 const ventas = generarVentas(10000);
 const ciudad = 'Bogotá';
-const inicioCadena = process.hrtime.bigint();
+const inicioCadena = performance.now();
 const resultadoCadena = totalCiudadCadena(ventas, ciudad);
-const tiempoCadenaMs = Number(process.hrtime.bigint() - inicioCadena) / 1e6;
+const tiempoCadenaMs = performance.now() - inicioCadena;
 
-const inicioPasada = process.hrtime.bigint();
+const inicioPasada = performance.now();
 const resultadoPasada = totalCiudadUnaPasada(ventas, ciudad);
-const tiempoPasadaMs = Number(process.hrtime.bigint() - inicioPasada) / 1e6;
+const tiempoPasadaMs = performance.now() - inicioPasada;
 
 console.log({
     ventas: ventas.length,

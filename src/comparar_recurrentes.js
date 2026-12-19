@@ -29,12 +29,15 @@ function arreglosIguales(primero, segundo) {
 }
 
 function verificarMismoResultado(nombre, ventas) {
-    const esperado = clientesOrdenados(versiones[0][1], ventas);
-    const resultados = versiones.map(([version, funcion]) => ({
-        version,
-        cantidad: clientesOrdenados(funcion, ventas).length,
-        clientes: clientesOrdenados(funcion, ventas)
-    }));
+    const resultados = versiones.map(([version, funcion]) => {
+        const clientes = clientesOrdenados(funcion, ventas);
+        return {
+            version,
+            cantidad: clientes.length,
+            clientes
+        };
+    });
+    const esperado = resultados[0].clientes;
     let coinciden = true;
     for (const resultado of resultados) {
         if (!arreglosIguales(resultado.clientes, esperado)) {
@@ -65,9 +68,9 @@ function medirMediana(funcion, ventas) {
     funcion(ventas);
     const tiempos = [];
     for (let i = 0; i < repeticiones; i++) {
-        const inicio = process.hrtime.bigint();
+        const inicio = performance.now();
         funcion(ventas);
-        tiempos.push(Number(process.hrtime.bigint() - inicio) / 1e6);
+        tiempos.push(performance.now() - inicio);
     }
     tiempos.sort((a, b) => a - b);
     return tiempos[Math.floor(tiempos.length / 2)];

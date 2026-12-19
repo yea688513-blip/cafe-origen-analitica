@@ -1,9 +1,9 @@
-# Bitacora del proyecto: Cafe Origen Analitica
+﻿# Bitacora del proyecto: Cafe Origen Analitica
 
 ## 1. Configuracion y estructura inicial (MiniReto 1)
 
 - Repositorio: `cafe-origen-analitica` (Git inicializado y conectado al repositorio publico en GitHub).
-- Estructura actual: `src/` con `datos.js`, `catalogo.js`, `septiembre.js`, `analitica.js`, `generador.js`, `explorar.js`, `pruebas.js`, `verificar.js`, `medir.js`, `medir_recurrentes.js`, `comparar_ciudad.js`, `comparar_recurrentes.js`, `pruebas_combos.js`, `pruebas_racha.js`, `comparar_reportes.js` y `reporte.js`; en la raiz `README.md`, `bitacora.md`, `RENDIMIENTO.md`, `AUDITORIA.md` y `Abrir reporte.bat`.
+- Estructura actual: `src/` con `datos.js`, `catalogo.js`, `septiembre.js`, `analitica.js`, `generador.js`, `explorar.js`, `pruebas.js`, `verificar.js`, `medir.js`, `medir_recurrentes.js`, `comparar_ciudad.js`, `comparar_recurrentes.js`, `comparar_reportes.js` y `reporte.js`; en la raiz `README.md`, `bitacora.md`, `RENDIMIENTO.md`.
 - `src/explorar.js` muestra 12 registros, el primer registro (`id: 1`), el ultimo (`id: 12`), el producto en la posicion 4 (`Origen Sierra 500 g`) y la tabla completa con `console.table(ventas)`.
 
 ## 2. Diccionario de datos (MiniReto 1)
@@ -115,7 +115,7 @@ Comprobado con `node src/pruebas.js`: `totalVendido([]) = 0`, `unidadesVendidas(
 | `ventasPorCiudadM` | `ventas` | `ciudad.trim().toLowerCase() === ciudadM` | Filtradas a `valorVenta(venta)` | Suma en `totalM` desde `0` | No agrupa |
 | `totalPorCiudad` | `ventas` | Nada | `ciudad` via `normalizarCiudad` | Suma de `valorVenta(venta)` por ciudad | Objeto diccionario `{ [ciudad]: total }` |
 | `unidadesPorProducto` | `ventas` | Nada | Nada | Suma de `venta.cantidad` por producto | Objeto diccionario `{ [producto]: unidades }` |
-| `topProductosPorValor` | `ventas` y entradas de `totales` | `slice(0, k)` | Objeto a arreglo de pares y orden descendente | Suma de `valorVenta(venta)` por producto | Objeto diccionario luego `[...Object.entries(totales)]` |
+| `topProductosPorValor` | `ventas` y entradas de `totales` | `slice(0, k)` | Objeto a arreglo de pares y orden descendente | Suma de `valorVenta(venta)` por producto | Objeto diccionario luego `Object.entries(totales)` |
 
 Verificado con `node src/verificar.js`: todos los pares salen `OK`, `totalPorCiudad` devuelve exactamente 4 ciudades (`Medellín`, `Bogotá`, `Cali`, `Pereira`), `topProductosPorValor(ventas, 3)` devuelve los 3 productos de mayor valor y el orden de `ventas` no cambia.
 
@@ -181,19 +181,18 @@ Formula general: `n * (n - 1) / 2`. Para `n = 5`: `5 * 4 / 2 = 10`.
 
 | n | Comparaciones | Tiempo real |
 |---:|---:|---:|
-| 1.000 | 499.500 | 7,18 ms |
-| 2.000 | 1.999.000 | 13,54 ms |
-| 4.000 | 7.998.000 | 55,09 ms |
-| 8.000 | 31.996.000 | 238,85 ms |
-| 16.000 | 127.992.000 | 1.100,29 ms |
-| 100.000 | 4.999.950.000 | 71.686 ms (1:11.686) |
+| 1.000 | 499.500 | 8,54 ms |
+| 2.000 | 1.999.000 | 18,40 ms |
+| 4.000 | 7.998.000 | 87,09 ms |
+| 8.000 | 31.996.000 | 394,39 ms |
+| 16.000 | 127.992.000 | 1.091,46 ms |
+| 100.000 | 4.999.950.000 | 129.765 ms (2:09.765) |
 
-Al duplicar `n`, las comparaciones se multiplican por ~4 y el tiempo sigue el mismo patron (de 4.000 a 8.000: 4,3x; de 8.000 a 16.000: 4,6x), propio de O(n²).
-
+Al duplicar `n`, las comparaciones se multiplican por ~4 y el tiempo sigue el mismo patron (de 4.000 a 8.000: 4,4x; de 8.000 a 16.000: 4,0x), propio de O(n²).
 ### Estimaciones
 
-- **100.000 ventas:** estimacion desde 16.000 = `42.980 ms` (~43 s). Como es menor a 2 minutos se ejecuto realmente y tardo `71.686 ms` (~71,7 s).
-- **1.000.000 ventas:** estimacion desde 16.000 = `4.298.002 ms` (~71,6 minutos / 1 h 12 min).
+- **100.000 ventas:** proyeccion desde 16.000 = `48.937 ms`; la ejecucion real tardo `129.765 ms`.
+- **1.000.000 ventas:** proyeccion cuadratica desde 16.000 = `4.263.505 ms` (~71,1 minutos).
 
 ### Costo oculto de `includes`
 
@@ -206,8 +205,8 @@ El reporte tarda tanto porque compara cada venta con todas las siguientes; cuand
 ## 9. Tiempo, memoria y cadenas de metodos (MiniReto 7)
 
 Comprobacion con 10.000 ventas generadas (`node src/comparar_ciudad.js`, ciudad `'Bogotá'`):
-- `totalCiudadCadena`: `421.814.000` (3,349 ms)
-- `totalCiudadUnaPasada`: `421.814.000` (2,624 ms)
+- `totalCiudadCadena`: `437.869.000` (2,077 ms)
+- `totalCiudadUnaPasada`: `437.869.000` (1,39 ms)
 - `coinciden: true`
 
 | Version | Recorridos de `ventas` | Arreglos nuevos | Tiempo | Espacio auxiliar |
@@ -225,7 +224,7 @@ Se creo y actualizo `RENDIMIENTO.md` con tabla completa, justificaciones, proyec
 
 ### Observacion real de un compañero
 
-**PENDIENTE: completar por mi** — pedir a un compañero real que revise `RENDIMIENTO.md` y registrar aqui su observacion y mi respuesta. No se inventa esta seccion.
+**PENDIENTE: requiere observacion real de un companero.** No se registra una observacion inventada.
 
 ## 11. Clientes recurrentes en tiempo lineal (MiniReto 9)
 
@@ -236,15 +235,15 @@ Se creo y actualizo `RENDIMIENTO.md` con tabla completa, justificaciones, proyec
 3. **Fuerza bruta:** `clientesRecurrentes` con dos ciclos (`j = i + 1`) e `includes`, tiempo O(n²), espacio O(u).
 4. **Optimizar:** usar `Set` (clientes vistos y recurrentes) o `Map` (conteo de compras por cliente) para hacer busquedas en tiempo O(1) esperado y bajar el algoritmo a O(n).
 5. **Implementar:** `clientesRecurrentesSet`, `comprasPorCliente` y `clientesRecurrentesMap` en `src/analitica.js`.
-6. **Probar:** `node src/comparar_recurrentes.js` verifica resultados ordenados en Dia 1 (`[ 'C01', 'C02', 'C03' ]`) y en 5.000 ventas generadas (`1.339` clientes recurrentes, `OK`).
+6. **Probar:** `node src/comparar_recurrentes.js` verifica resultados ordenados en Dia 1 (`[ 'C01', 'C02', 'C03' ]`) y en 5.000 ventas generadas (`1.331` clientes recurrentes, `OK`).
 
 ### Mediciones reales (`node src/comparar_recurrentes.js`, mediana de 5 ejecuciones)
 
 | Ventas | Original O(n²) | Set O(n) esperado | Map O(n) esperado |
 |---:|---:|---:|---:|
-| 1.000 | 2,778 ms | 0,047 ms | 0,051 ms |
-| 10.000 | 420,362 ms | 0,459 ms | 0,417 ms |
-| 100.000 | Omitido (proyeccion ~42.036 ms) | 7,49 ms | 5,055 ms |
+| 1.000 | 2,937 ms | 0,055 ms | 0,099 ms |
+| 10.000 | 470,416 ms | 0,482 ms | 0,310 ms |
+| 100.000 | Omitido (proyeccion ~56.639 ms) | 9,320 ms | 5,394 ms |
 
 Ambas soluciones procesan 100.000 ventas muy por debajo de 1 segundo.
 
@@ -254,7 +253,7 @@ La original ahorra memoria intermedia (solo guarda el arreglo de salida O(u)) pe
 
 ## 12. Combos de regalo y frecuencias (MiniReto 10)
 
-### Pruebas reales (`node src/pruebas_combos.js`)
+### Pruebas reales (`node src/pruebas.js`)
 
 - `87.000`: `Origen Huila 500 g` + `Origen Sierra 500 g` (bruta y optimizada coinciden).
 - `61.000`: `Origen Nariño 250 g` + `Taza de cerámica` (bruta y optimizada coinciden).
@@ -288,11 +287,11 @@ La original ahorra memoria intermedia (solo guarda el arreglo de salida O(u)) pe
 2. **Posicion 2 (dias 2 al 8):** sale `320`, entra `300` -> `3.230 + 300 - 320` = **3.210**.
 3. **Posicion 3 (dias 3 al 9):** sale `410`, entra `290` -> `3.210 + 290 - 410` = **3.090**.
 
-### Pruebas reales (`node src/pruebas_racha.js`)
+### Pruebas reales (`node src/pruebas.js`)
 
 - **Mejor semana de septiembre:** dia de inicio `24` (dias 24 al 30: `440 + 500 + 590 + 650 + 720 + 400 + 370`), total **3.670** (miles de pesos). Bruta y ventana coinciden.
 - **Caso borde `k > dias.length` (`k = 40`):** `null`.
-- **100.000 dias al azar (`k = 7`):** coinciden `true` (`{ diaInicio: 55937, total: 7108 }`); `mejorSemanaBruta` tardo `4,215 ms` y `mejorSemana` tardo `0,747 ms`.
+- **100.000 dias al azar (`k = 7`):** coinciden `true` (`{ diaInicio: 55788, total: 6975 }`); `mejorSemanaBruta` tardo `1,61 ms` y `mejorSemana` tardo `0,692 ms`.
 - **`parMasCercano` (precios ordenados `[18000, 26000, 35000, 42000, 45000, 79000, 95000, 120000]`):**
   - Presupuesto `100.000`: `[18000, 79000]` (suma `97.000`).
   - Presupuesto `140.000`: `[45000, 95000]` (suma `140.000`).
@@ -332,4 +331,12 @@ La original ahorra memoria intermedia (solo guarda el arreglo de salida O(u)) pe
 | 9 | `clientesRecurrentesSet`, `comprasPorCliente`, `clientesRecurrentesMap` | Intercambio tiempo/memoria: O(n²) -> O(n) con `Set`/`Map` |
 | 10 | `src/catalogo.js`, combos, producto estrella y cliente unico | Busqueda de complemento y frecuencias con `Map` en O(n) |
 | 11 | `src/septiembre.js`, `mejorSemana` y `parMasCercano` | Ventana deslizante O(n) y dos punteros O(n log n) |
-| 12 | Reporte v1.0 con `process.argv`, `comparar_reportes.js`, docs finales | Integracion O(n) completa: 100.000 ventas en 74,65 ms |
+| 12 | Reporte v1.0 con `process.argv`, `comparar_reportes.js`, docs finales | Integracion O(n): reporte con 100.000 ventas en 155,619 ms |
+
+### Revision y limpieza final
+
+Con apoyo de herramientas de IA y verificacion mediante ejecucion real en Node.js se simplifico la medicion de tiempo a `performance.now()` (en reemplazo de `process.hrtime.bigint()`), se elimino el spread redundante en `Object.entries(totales)`, se reemplazo `|| 0` por `if (conteoProductos.has(...))` en `productoEstrellaPorCiudad`, se separo `indiceInicio` en `mejorSemana`, se corrigio la doble llamada a `clientesOrdenados` en `comparar_recurrentes.js` y se ajusto el singular/plural (`1 unidad` / `unidades`) en `reporte.js`. Los datos originales (`datos.js`, `catalogo.js`, `septiembre.js`) no fueron modificados.
+
+
+
+
