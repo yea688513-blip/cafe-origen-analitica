@@ -33,6 +33,18 @@ console.log('unidadesPorProducto:', porProducto);
 const top3 = topProductosPorValor(ventas, 3);
 console.log('topProductosPorValor(ventas, 3):', top3);
 
+function arreglosIguales(primero, segundo) {
+    if (primero.length !== segundo.length) {
+        return false;
+    }
+    for (let i = 0; i < primero.length; i++) {
+        if (primero[i] !== segundo[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
 const ordenFinal = ventas.map(venta => venta.id);
-const sinMutar = JSON.stringify(ordenOriginal) === JSON.stringify(ordenFinal);
+const sinMutar = arreglosIguales(ordenOriginal, ordenFinal);
 console.log('orden original conservado:', sinMutar ? 'OK' : 'DIFERENTE');

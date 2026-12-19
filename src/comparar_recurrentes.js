@@ -16,6 +16,18 @@ function clientesOrdenados(funcion, ventas) {
     return funcion(ventas).slice().sort();
 }
 
+function arreglosIguales(primero, segundo) {
+    if (primero.length !== segundo.length) {
+        return false;
+    }
+    for (let i = 0; i < primero.length; i++) {
+        if (primero[i] !== segundo[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
 function verificarMismoResultado(nombre, ventas) {
     const esperado = clientesOrdenados(versiones[0][1], ventas);
     const resultados = versiones.map(([version, funcion]) => ({
@@ -23,9 +35,12 @@ function verificarMismoResultado(nombre, ventas) {
         cantidad: clientesOrdenados(funcion, ventas).length,
         clientes: clientesOrdenados(funcion, ventas)
     }));
-    const coinciden = resultados.every(({ clientes }) =>
-        JSON.stringify(clientes) === JSON.stringify(esperado)
-    );
+    let coinciden = true;
+    for (const resultado of resultados) {
+        if (!arreglosIguales(resultado.clientes, esperado)) {
+            coinciden = false;
+        }
+    }
 
     if (esperado.length <= 20) {
         console.log(`${nombre}: ${coinciden ? 'OK' : 'DIFERENTE'}`, esperado);

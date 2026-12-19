@@ -6,12 +6,22 @@ const {
     parMasCercano
 } = require('./analitica.js');
 
+function mismaSemana(primera, segunda) {
+    if (primera === null && segunda === null) {
+        return true;
+    }
+    if (primera === null || segunda === null) {
+        return false;
+    }
+    return primera.diaInicio === segunda.diaInicio && primera.total === segunda.total;
+}
+
 console.log('=== MEJOR SEMANA DE SEPTIEMBRE (k=7) ===');
 const brutaSep = mejorSemanaBruta(ventasDiarias, 7);
 const ventanaSep = mejorSemana(ventasDiarias, 7);
 console.log('Bruta:', brutaSep);
 console.log('Ventana:', ventanaSep);
-console.log('Coinciden:', JSON.stringify(brutaSep) === JSON.stringify(ventanaSep) ? 'OK' : 'DIFERENTE');
+console.log('Coinciden:', mismaSemana(brutaSep, ventanaSep) ? 'OK' : 'DIFERENTE');
 console.log('Caso borde k > dias.length:', mejorSemana(ventasDiarias, 40));
 
 console.log('\n=== COMPARACION CON 100.000 DIAS AL AZAR (k=7) ===');
@@ -29,7 +39,7 @@ const resVentana = mejorSemana(dias100k, 7);
 const tiempoVentanaMs = Number(process.hrtime.bigint() - inicioVentana) / 1e6;
 
 console.log({
-    coinciden: JSON.stringify(resBruta) === JSON.stringify(resVentana),
+    coinciden: mismaSemana(resBruta, resVentana),
     resBruta,
     resVentana,
     tiempoBrutaMs: Number(tiempoBrutaMs.toFixed(3)),
