@@ -1,5 +1,12 @@
-const ventas = require("./datos.js");
-const {valorVenta, totalVendido, unidadesVendidas, ventaMayor, ticketPromedio, ventasPorCiudad } = require("./analitica.js");
+const ventas = require('./datos.js');
+const {
+    valorVenta,
+    totalVendido,
+    unidadesVendidas,
+    ventaMayor,
+    ticketPromedio,
+    ventasPorCiudad
+} = require('./analitica.js');
 
 const unaVenta = [ventas[0]];
 const vacio = [];
@@ -19,11 +26,9 @@ console.log('ventaMayor:', ventaMayor(unaVenta));
 console.log('ticketPromedio:', ticketPromedio(unaVenta));
 console.log('ventasPorCiudad("Medellín"):', ventasPorCiudad(unaVenta, 'Medellín'));
 
-console.log('\n=== 3. ARREGLO VACÍO [] ===');
+console.log('\n=== 3. ARREGLO VACIO [] ===');
 console.log('totalVendido([]):', totalVendido(vacio));
 console.log('unidadesVendidas([]):', unidadesVendidas(vacio));
 console.log('ventaMayor([]):', ventaMayor(vacio));
 console.log('ticketPromedio([]):', ticketPromedio(vacio));
 console.log('ventasPorCiudad([], "Medellín"):', ventasPorCiudad(vacio, 'Medellín'));
-
-

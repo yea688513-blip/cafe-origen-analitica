@@ -1,21 +1,16 @@
-const ventasOriginales = require("./datos.js");
+const generarVentas = require('./generador.js');
 const {
     totalVendidoInstrumentado,
     ventaMayorInstrumentada,
     totalPorCiudadInstrumentado,
     primeraVentaInstrumentada
-} = require("./analitica.js");
+} = require('./analitica.js');
 
 const tamanos = [100, 1000, 10000, 100000];
 const resultados = [];
 
-for (let n of tamanos) {
-    const ventas = [];
-
-    // Repetimos las ventas de ejemplo hasta completar la cantidad n.
-    for (let i = 0; i < n; i++) {
-        ventas[i] = ventasOriginales[i % ventasOriginales.length];
-    }
+for (const n of tamanos) {
+    const ventas = generarVentas(n);
 
     const contadorTotal = { elementos: 0, comparaciones: 0 };
     totalVendidoInstrumentado(ventas, contadorTotal);
@@ -30,7 +25,7 @@ for (let n of tamanos) {
     primeraVentaInstrumentada(ventas, contadorPrimera);
 
     resultados.push({
-        n: n,
+        n,
         totalVendido: contadorTotal.elementos + contadorTotal.comparaciones,
         ventaMayor: contadorMayor.elementos + contadorMayor.comparaciones,
         totalPorCiudad: contadorCiudad.elementos + contadorCiudad.comparaciones,
