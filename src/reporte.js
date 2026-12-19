@@ -17,7 +17,8 @@ const {
     mejorSemana
 } = require('./analitica.js');
 
-const ANCHO = 62;
+const LINEA_DOBLE = '==============================================================';
+const LINEA_SIMPLE = '--------------------------------------------------------------';
 const argumento = process.argv[2];
 let ventas = ventasDia1;
 let origenDatos = 'Datos reales del Dia 1 (12 registros)';
@@ -38,7 +39,7 @@ function formatoPesos(valor) {
 
 function titulo(texto) {
     console.log(`\n${texto}`);
-    console.log('-'.repeat(ANCHO));
+    console.log(LINEA_SIMPLE);
 }
 
 function imprimirResumenDia(etiqueta, fecha) {
@@ -54,10 +55,10 @@ function imprimirResumenDia(etiqueta, fecha) {
 
 const inicio = process.hrtime.bigint();
 
-console.log('='.repeat(ANCHO));
+console.log(LINEA_DOBLE);
 console.log('        REPORTE DE VENTAS - CAFE ORIGEN ANALITICA v1.0');
 console.log(`        ${origenDatos}`);
-console.log('='.repeat(ANCHO));
+console.log(LINEA_DOBLE);
 
 titulo('1. RESUMEN GENERAL');
 console.log(`${'Registros de venta:'.padEnd(32)} ${ventas.length.toLocaleString('es-CO')}`);
@@ -123,4 +124,4 @@ if (racha) {
 
 const duracionMs = Number(process.hrtime.bigint() - inicio) / 1e6;
 console.log(`\nTiempo total de ejecucion: ${duracionMs.toFixed(2)} ms`);
-console.log('='.repeat(ANCHO));
+console.log(LINEA_DOBLE);
