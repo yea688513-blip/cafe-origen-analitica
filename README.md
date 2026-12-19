@@ -66,4 +66,3 @@ node src/comparar_reportes.js
 - `src/septiembre.js`: totales diarios de septiembre en miles de pesos.
 - `bitacora.md`: datos, decisiones, trazas, depuracion y resumen de los retos.
 - `RENDIMIENTO.md`: complejidad, mediciones, proyecciones, riesgos y comparacion de versiones.
-- `AUDITORIA.md`: estado de cada MiniReto y evidencia de verificacion.
